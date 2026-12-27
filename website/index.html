@@ -1,0 +1,889 @@
+<!doctype html>
+<html lang="zh-CN" data-language="zh" data-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Toki 是一款简洁、安全、完全离线的 Android TOTP 验证器。零网络权限、本地密钥加密、加密文件备份，让验证码只属于你。">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#f7f8fc">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="zh_CN">
+    <meta property="og:site_name" content="Toki">
+    <meta property="og:title" content="Toki — 只属于你的离线验证器">
+    <meta property="og:description" content="简洁、安全、完全离线的 Android TOTP 验证器。">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Toki — 只属于你的离线验证器">
+    <meta name="twitter:description" content="简洁、安全、完全离线的 Android TOTP 验证器。">
+    <title>Toki — 只属于你的离线验证器</title>
+    <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+    <link rel="preload" href="assets/home.webp" as="image" type="image/webp">
+    <link rel="stylesheet" href="styles.css">
+    <script>
+        (function () {
+          document.documentElement.classList.add("js");
+          try {
+            var savedTheme = localStorage.getItem("toki-theme");
+            var preferredTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+            var theme = savedTheme === "light" || savedTheme === "dark" ? savedTheme : preferredTheme;
+            document.documentElement.dataset.theme = theme;
+          } catch (error) {
+            document.documentElement.dataset.theme = "light";
+          }
+          var normalizeLanguage = function (value) {
+            var language = String(value || "").toLowerCase();
+            if (language.indexOf("zh") === 0) return "zh";
+            if (language.indexOf("en") === 0) return "en";
+            return null;
+          };
+          try {
+            var queryLanguage = normalizeLanguage(
+              new URLSearchParams(window.location.search).get("lang")
+            );
+            var savedLanguage = null;
+            try {
+              savedLanguage = normalizeLanguage(localStorage.getItem("toki-language"));
+            } catch (storageError) {
+              savedLanguage = null;
+            }
+            var browserLanguages =
+              navigator.languages && navigator.languages.length
+                ? navigator.languages
+                : [navigator.language || ""];
+            var detectedLanguage = null;
+            for (var index = 0; index < browserLanguages.length; index += 1) {
+              detectedLanguage = normalizeLanguage(browserLanguages[index]);
+              if (detectedLanguage) break;
+            }
+            var language = queryLanguage || savedLanguage || detectedLanguage || "en";
+            document.documentElement.dataset.language = language;
+            document.documentElement.lang = language === "zh" ? "zh-CN" : "en";
+          } catch (error) {
+            var fallbackLanguage =
+              String(navigator.language || "").toLowerCase().indexOf("zh") === 0 ? "zh" : "en";
+            document.documentElement.dataset.language = fallbackLanguage;
+            document.documentElement.lang = fallbackLanguage === "zh" ? "zh-CN" : "en";
+          }
+        })();
+    </script>
+</head>
+<body>
+<a class="skip-link" href="#main" data-i18n="a11y.skip">跳到主要内容</a>
+
+<svg class="icon-sprite" aria-hidden="true">
+    <symbol id="i-arrow-right" viewBox="0 0 24 24">
+        <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-arrow-up-right" viewBox="0 0 24 24">
+        <path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24">
+        <path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-download" viewBox="0 0 24 24">
+        <path d="M12 3v12m-5-5 5 5 5-5M5 21h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24">
+        <path d="M12 3 4.5 6v5.5c0 4.4 3 8.1 7.5 9.5 4.5-1.4 7.5-5.1 7.5-9.5V6L12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="m8.8 12 2.1 2.1 4.4-4.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-wifi-off" viewBox="0 0 24 24">
+        <path d="M3 3 21 21M8.5 8.6A13 13 0 0 1 20 10M4 10a13 13 0 0 1 2.2-1.9M8.6 13.7a6.4 6.4 0 0 1 6.8 1.2M5.8 13.4a10.5 10.5 0 0 1 1.4-1M12 19h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-key" viewBox="0 0 24 24">
+        <circle cx="8" cy="15" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/>
+        <path d="m11 12 8-8 2 2-2 2 2 2-3 3-2-2-2 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24">
+        <rect x="5" y="10" width="14" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/>
+        <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-file-lock" viewBox="0 0 24 24">
+        <path d="M6 3h8l4 4v14H6V3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M14 3v4h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+        <rect x="9" y="13" width="6" height="5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        <path d="M10.5 13v-1.2a1.5 1.5 0 0 1 3 0V13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-smartphone" viewBox="0 0 24 24">
+        <rect x="6" y="2.5" width="12" height="19" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/>
+        <path d="M10 5h4M11 18.5h2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-fingerprint" viewBox="0 0 24 24">
+        <path d="M6.2 9.2A6.5 6.5 0 0 1 18 11.5c0 4.8-1.3 7.3-2.8 9.3M9 8.8a3.8 3.8 0 0 1 6.5 2.7c0 4.4-.8 7-2.7 9.5M5 12.2c.2-1.1.5-2.1 1.2-3M7.7 17.8c.8-1.7 1.1-3.7 1.1-6.3a3.4 3.4 0 0 1 .7-2M10.2 21c.7-1.8 1-3.8 1-6.5a1.9 1.9 0 0 1 3.8-.3c-.1 3.3-.7 5.5-1.6 7.5M3.8 10.2A9.3 9.3 0 0 1 19 8.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-scan" viewBox="0 0 24 24">
+        <path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4M7 12h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/>
+        <path d="M12 7v5l3.2 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-languages" viewBox="0 0 24 24">
+        <path d="M4 5h8M8 3v2c0 4.2-1.7 7.3-4.5 9M6 9c1.2 2.2 3 3.8 5.5 4.8M13 20l4-10 4 10M14.5 16.5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24">
+        <path d="M3 3l18 18M10.6 10.7a2 2 0 0 0 2.7 2.7M9.8 5.2A10.8 10.8 0 0 1 12 5c5.5 0 9 5.2 9 7 0 .7-.6 2-1.8 3.4M6.2 6.8C4.3 8.2 3 10.2 3 12c0 1.8 3.5 7 9 7 1.3 0 2.5-.3 3.6-.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+        <path d="m5 12.5 4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-x" viewBox="0 0 24 24">
+        <path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24">
+        <path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24">
+        <path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+        <path d="M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24">
+        <path d="M20.2 15.4A8.8 8.8 0 0 1 8.6 3.8 8.8 8.8 0 1 0 20.2 15.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24">
+        <path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24">
+        <rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/>
+        <path d="m4.5 7 7.5 6 7.5-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-github" viewBox="0 0 24 24">
+        <path d="M12 .8a11.2 11.2 0 0 0-3.5 21.8c.6.1.8-.2.8-.5v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.8.1-.8.1-.8 1.2.1 1.9 1.3 1.9 1.3 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.6-.3-5.4-1.3-5.4-5.9 0-1.3.5-2.4 1.3-3.2-.1-.3-.6-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.2 4.2 18.2 4.5 18.2 4.5c.7 1.7.2 2.9.1 3.2.8.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.4 5.9.4.4.8 1.1.8 2.2v3.1c0 .3.2.6.8.5A11.2 11.2 0 0 0 12 .8Z" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-code" viewBox="0 0 24 24">
+        <path d="m8.5 7-5 5 5 5M15.5 7l5 5-5 5M14 4l-4 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-database" viewBox="0 0 24 24">
+        <ellipse cx="12" cy="5.5" rx="7.5" ry="3" fill="none" stroke="currentColor" stroke-width="1.8"/>
+        <path d="M4.5 5.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6M4.5 11.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    </symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24">
+        <path d="M12 3.5 13.6 8l4.4 1.7-4.4 1.7-1.6 4.6-1.7-4.6-4.3-1.7L10.3 8 12 3.5ZM18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2ZM5.5 14l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7.7-1.8Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24">
+        <path d="M13.2 2.5 4.8 13h6l-1 8.5L18.8 11h-6l.4-8.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-box" viewBox="0 0 24 24">
+        <path d="m4 7 8-4 8 4-8 4-8-4ZM4 7v10l8 4 8-4V7M12 11v10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/>
+        <path d="M3 12h18M12 3c2.3 2.4 3.5 5.4 3.5 9s-1.2 6.6-3.5 9c-2.3-2.4-3.5-5.4-3.5-9S9.7 5.4 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    </symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24">
+        <rect x="3" y="4" width="18" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+        <path d="M8 21h8M12 17v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+</svg>
+
+<header class="site-header" id="site-header">
+    <div class="container header-inner">
+        <a class="brand" href="#home" aria-label="Toki 首页" data-i18n-attr="aria-label:brand.home">
+            <img src="assets/logo.svg" width="36" height="36" alt="">
+            <span>Toki</span>
+        </a>
+
+        <nav class="desktop-nav" aria-label="主导航" data-i18n-attr="aria-label:nav.primary">
+            <a href="#security" data-nav-link data-i18n="nav.security">安全</a>
+            <a href="#features" data-nav-link data-i18n="nav.features">功能</a>
+            <a href="#preview" data-nav-link data-i18n="nav.preview">界面</a>
+            <a href="#faq" data-nav-link data-i18n="nav.faq">问答</a>
+        </nav>
+
+        <div class="header-actions">
+            <button class="language-toggle" type="button" aria-label="切换到英文" title="切换到英文" data-i18n-attr="aria-label:language.switch;title:language.switch">
+                <svg class="icon" aria-hidden="true"><use href="#i-globe"></use></svg>
+                <span data-i18n="language.target">EN</span>
+            </button>
+            <button class="theme-toggle" type="button" role="switch" aria-checked="false" aria-label="深色模式" title="切换到深色主题">
+            <span class="theme-toggle-track" aria-hidden="true">
+              <svg class="icon icon-sun"><use href="#i-sun"></use></svg>
+              <svg class="icon icon-moon"><use href="#i-moon"></use></svg>
+              <span class="theme-toggle-thumb"></span>
+            </span>
+            </button>
+            <a class="button button-small header-cta" href="#download">
+                <span data-i18n="cta.get">获取 Toki</span>
+                <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+            </a>
+            <button class="icon-button menu-toggle" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="mobile-nav" data-i18n-attr="aria-label:menu.open">
+                <svg class="icon icon-menu" aria-hidden="true"><use href="#i-menu"></use></svg>
+                <svg class="icon icon-close" aria-hidden="true"><use href="#i-x"></use></svg>
+            </button>
+        </div>
+    </div>
+    <span class="scroll-progress" aria-hidden="true"></span>
+
+    <nav class="mobile-nav" id="mobile-nav" aria-label="移动端导航" data-i18n-attr="aria-label:nav.mobile">
+        <a href="#security"><span class="nav-index">01</span><span data-i18n="nav.securityLong">安全设计</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+        <a href="#features"><span class="nav-index">02</span><span data-i18n="nav.featuresLong">核心功能</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+        <a href="#preview"><span class="nav-index">03</span><span data-i18n="nav.previewLong">界面预览</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+        <a href="#faq"><span class="nav-index">04</span><span data-i18n="nav.faqLong">常见问题</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+        <a class="button button-primary mobile-nav-cta" href="#download" data-i18n-text="nav.download">下载 Toki<svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg></a>
+    </nav>
+</header>
+
+<main id="main">
+    <section class="hero" id="home">
+        <div class="hero-backdrop" aria-hidden="true">
+            <div class="hero-orb hero-orb-one"></div>
+            <div class="hero-orb hero-orb-two"></div>
+            <div class="hero-grid-lines"></div>
+        </div>
+
+        <div class="container hero-layout">
+            <div class="hero-copy">
+                <div class="eyebrow hero-eyebrow reveal">
+                    <span class="eyebrow-pulse"></span>
+                    <span>LOCAL-FIRST AUTHENTICATOR</span>
+                    <span class="eyebrow-separator"></span>
+                    <span>Android 13+</span>
+                </div>
+                <h1 class="hero-title reveal">
+                    <span data-i18n="hero.title1">验证码，</span><br>
+                    <span class="gradient-text" data-i18n="hero.title2">只属于你。</span>
+                </h1>
+                <p class="hero-lead reveal" data-i18n="hero.lead">
+                    Toki 是一款简洁、安全、完全离线的 Android TOTP 验证器。
+                    密钥在本机加密，验证码在设备生成，不接入云端，也不需要你的账号。
+                </p>
+                <div class="hero-actions reveal">
+                    <a class="button button-primary button-large" href="#download" data-i18n-text="hero.download">
+                        下载 Android 版
+                        <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>
+                    </a>
+                    <a class="button button-ghost button-large" href="#security" data-i18n-text="hero.security">
+                        探索安全设计
+                        <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+                    </a>
+                </div>
+                <ul class="hero-proof reveal" aria-label="核心特性" data-i18n-attr="aria-label:hero.proofAria">
+                    <li>
+                        <span class="proof-icon"><svg class="icon" aria-hidden="true"><use href="#i-wifi-off"></use></svg></span>
+                        <span><strong>0</strong> <span data-i18n="hero.proofNetwork">网络权限</span></span>
+                    </li>
+                    <li>
+                        <span class="proof-icon"><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg></span>
+                        <span><strong>AES-256</strong> <span data-i18n="hero.proofEncryption">本地加密</span></span>
+                    </li>
+                    <li>
+                        <span class="proof-icon"><svg class="icon" aria-hidden="true"><use href="#i-smartphone"></use></svg></span>
+                        <span><strong>100%</strong> <span data-i18n="hero.proofLocal">本机生成</span></span>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="hero-visual reveal" aria-label="Toki 账号列表界面预览" data-i18n-attr="aria-label:hero.visualAria">
+                <div class="visual-halo" aria-hidden="true"></div>
+                <div class="visual-dot-grid" aria-hidden="true"></div>
+                <div class="phone phone-hero">
+                    <div class="phone-bezel">
+                        <div class="phone-camera" aria-hidden="true"></div>
+                        <picture>
+                            <source srcset="assets/home.webp" type="image/webp">
+                            <img src="assets/home.png" width="720" height="1600" alt="Toki 账号列表，展示多个服务的动态验证码与倒计时" decoding="async" fetchpriority="high" data-i18n-attr="alt:hero.imageAlt">
+                        </picture>
+                    </div>
+                </div>
+
+                <div class="float-card float-network" aria-hidden="true">
+                    <span class="float-icon"><svg class="icon"><use href="#i-wifi-off"></use></svg></span>
+                    <span>
+                <small>NETWORK</small>
+                <strong data-i18n="hero.floatNetwork">零联网</strong>
+              </span>
+                    <span class="float-check"><svg class="icon"><use href="#i-check"></use></svg></span>
+                </div>
+
+                <div class="float-card float-backup" aria-hidden="true">
+                    <span class="float-icon float-icon-cyan"><svg class="icon"><use href="#i-file-lock"></use></svg></span>
+                    <span>
+                <small>ENCRYPTED BACKUP</small>
+                <strong>.toki</strong>
+              </span>
+                    <span class="float-badge">AES-256</span>
+                </div>
+
+                <div class="float-card float-timer" aria-hidden="true">
+                    <div class="mini-timer">
+                        <svg viewBox="0 0 44 44">
+                            <circle class="mini-timer-track" cx="22" cy="22" r="18"></circle>
+                            <circle class="mini-timer-progress" id="hero-timer-ring" cx="22" cy="22" r="18"></circle>
+                        </svg>
+                        <span id="hero-timer-value">30</span>
+                    </div>
+                    <span>
+                <small>LOCAL TOTP</small>
+                <strong data-i18n="hero.floatLocal">本机生成</strong>
+              </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="container hero-footer">
+            <a class="scroll-cue" href="#security" aria-label="向下浏览" data-i18n-attr="aria-label:hero.scrollAria">
+                <span class="scroll-mouse"><i></i></span>
+                <span data-i18n="hero.scrollText">向下探索</span>
+            </a>
+            <p><span data-i18n="hero.offline">离线优先</span><span data-i18n="hero.noAccount">无需账号</span><span data-i18n="hero.noTracking">无广告追踪</span></p>
+        </div>
+    </section>
+
+    <section class="signal-strip" aria-label="Toki 使用的标准与技术" data-i18n-attr="aria-label:signal.aria">
+        <div class="signal-track">
+            <div class="signal-group">
+                <span><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>Android Keystore</span>
+                <i></i>
+                <span><svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg>AES-256-GCM</span>
+                <i></i>
+                <span><svg class="icon" aria-hidden="true"><use href="#i-key"></use></svg>PBKDF2-HMAC-SHA256</span>
+                <i></i>
+                <span><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>SHA-1 / SHA-256 / SHA-512</span>
+                <i></i>
+                <span><svg class="icon" aria-hidden="true"><use href="#i-scan"></use></svg>CameraX + ML Kit</span>
+                <i></i>
+                <span data-i18n-text="signal.languages"><svg class="icon" aria-hidden="true"><use href="#i-languages"></use></svg>中文 / English</span>
+                <i></i>
+            </div>
+            <div class="signal-group" aria-hidden="true">
+                <span><svg class="icon"><use href="#i-shield"></use></svg>Android Keystore</span>
+                <i></i>
+                <span><svg class="icon"><use href="#i-lock"></use></svg>AES-256-GCM</span>
+                <i></i>
+                <span><svg class="icon"><use href="#i-key"></use></svg>PBKDF2-HMAC-SHA256</span>
+                <i></i>
+                <span><svg class="icon"><use href="#i-clock"></use></svg>SHA-1 / SHA-256 / SHA-512</span>
+                <i></i>
+                <span><svg class="icon"><use href="#i-scan"></use></svg>CameraX + ML Kit</span>
+                <i></i>
+                <span data-i18n-text="signal.languages"><svg class="icon"><use href="#i-languages"></use></svg>中文 / English</span>
+                <i></i>
+            </div>
+        </div>
+    </section>
+
+    <section class="section security" id="security">
+        <div class="container">
+            <header class="section-heading section-heading-split">
+                <div>
+                    <span class="section-kicker reveal"><i></i>PRIVACY BY ARCHITECTURE</span>
+                    <h2 class="reveal" data-i18n-html="security.title">安全不是选项，<br>而是底层结构。</h2>
+                </div>
+                <p class="section-intro reveal" data-i18n="security.intro">
+                    Toki 把“可信”写进每一层设计：不申请网络权限，不依赖云服务，
+                    密钥在离开应用之前就已经被锁住。
+                </p>
+            </header>
+
+            <div class="security-grid">
+                <article class="security-card zero-card reveal">
+                    <div class="card-glow" aria-hidden="true"></div>
+                    <div class="zero-copy">
+                        <span class="card-kicker card-kicker-light">NETWORK PERMISSIONS</span>
+                        <div class="zero-number" aria-label="零项网络权限" data-i18n-attr="aria-label:security.zeroAria">
+                            <span class="zero-digit">0</span>
+                            <span class="zero-unit" data-i18n-html="security.zeroUnit">项声明的<br>网络权限</span>
+                        </div>
+                        <h3 data-i18n="security.zeroTitle">没有云端，也没有后门。</h3>
+                        <p data-i18n-html="security.zeroBody">
+                            Manifest 明确移除 <code>INTERNET</code> 与 <code>ACCESS_NETWORK_STATE</code>。
+                            账号、密钥、验证码与使用记录都不会离开你的设备。
+                        </p>
+                    </div>
+
+                    <div class="isolation-map" aria-hidden="true">
+                        <div class="isolation-core">
+                            <div class="core-rings">
+                                <span></span>
+                                <span></span>
+                                <div class="core-shield"><svg class="icon"><use href="#i-shield"></use></svg></div>
+                            </div>
+                            <strong data-i18n="security.zeroCore">本机处理</strong>
+                            <small>ON-DEVICE ONLY</small>
+                        </div>
+                        <div class="isolation-node node-cloud" data-i18n-text="security.zeroCloud">
+                            <span><svg class="icon"><use href="#i-x"></use></svg></span>云同步
+                        </div>
+                        <div class="isolation-node node-ads" data-i18n-text="security.zeroAds">
+                            <span><svg class="icon"><use href="#i-x"></use></svg></span>广告
+                        </div>
+                        <div class="isolation-node node-stats" data-i18n-text="security.zeroStats">
+                            <span><svg class="icon"><use href="#i-x"></use></svg></span>统计
+                        </div>
+                        <div class="isolation-node node-crash" data-i18n-text="security.zeroCrash">
+                            <span><svg class="icon"><use href="#i-x"></use></svg></span>崩溃上报
+                        </div>
+                    </div>
+
+                    <ul class="zero-list">
+                        <li data-i18n-text="security.zeroCheckPermissions"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>不声明网络权限</li>
+                        <li data-i18n-text="security.zeroCheckBackup"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>禁用系统备份与换机迁移</li>
+                        <li data-i18n-text="security.zeroCheckSdk"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>无广告、统计或追踪 SDK</li>
+                    </ul>
+                </article>
+
+                <article class="security-card keystore-card reveal">
+                    <div class="card-heading-row">
+                        <span class="card-icon card-icon-indigo"><svg class="icon" aria-hidden="true"><use href="#i-key"></use></svg></span>
+                        <span class="card-kicker">HARDWARE-BACKED</span>
+                    </div>
+                    <h3 data-i18n-html="security.keystoreTitle">密钥落盘前，<br>先由 Keystore 上锁。</h3>
+                    <p data-i18n="security.keystoreBody">
+                        用于生成验证码的密钥由 Android Keystore 保护的 AES-256-GCM 密钥加密，
+                        明文密钥不会写入数据库。
+                    </p>
+                    <div class="crypto-flow" aria-label="密钥保护流程" data-i18n-attr="aria-label:security.cryptoAria">
+                        <span data-i18n-text="security.cryptoKey"><svg class="icon" aria-hidden="true"><use href="#i-key"></use></svg>密钥</span>
+                        <i><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></i>
+                        <span class="flow-active"><svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg>AES-GCM</span>
+                        <i><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></i>
+                        <span><svg class="icon" aria-hidden="true"><use href="#i-database"></use></svg>Room</span>
+                    </div>
+                </article>
+
+                <article class="security-card privacy-card reveal">
+                    <div class="card-heading-row">
+                        <span class="card-icon card-icon-mint"><svg class="icon" aria-hidden="true"><use href="#i-eye-off"></use></svg></span>
+                        <span class="card-kicker">YOUR SCREEN, YOUR RULES</span>
+                    </div>
+                    <h3 data-i18n-html="security.privacyTitle">离开视线，<br>就自动隐藏。</h3>
+                    <p data-i18n="security.privacyBody">
+                        隐藏验证码、限制截图与录屏；开启应用锁后，可用生物识别或设备凭据解锁，并按设定延迟自动锁定。
+                    </p>
+                    <div class="privacy-controls" role="group" aria-label="隐私选项交互演示" data-i18n-attr="aria-label:security.privacyAria">
+                        <button class="privacy-row" type="button" role="switch" aria-checked="true" data-privacy-control data-protect-when="on">
+                            <span data-i18n="security.privacyHide">隐藏验证码</span>
+                            <span class="fake-switch is-on" aria-hidden="true"><i></i></span>
+                        </button>
+                        <button class="privacy-row" type="button" role="switch" aria-checked="false" data-privacy-control data-protect-when="off">
+                            <span data-i18n="security.privacyScreenshots">允许截图</span>
+                            <span class="fake-switch" aria-hidden="true"><i></i></span>
+                        </button>
+                        <button class="privacy-row" type="button" role="switch" aria-checked="true" data-privacy-control data-protect-when="on">
+                            <span data-i18n="security.privacyAppLock">应用锁</span>
+                            <span class="fake-switch is-on" aria-hidden="true"><i></i></span>
+                        </button>
+                    </div>
+                    <div class="privacy-demo-note">
+                        <span data-i18n-text="security.privacyDemo"><i></i>交互演示</span>
+                        <strong id="privacy-state" aria-live="polite">3 / 3 项保护已开启</strong>
+                    </div>
+                </article>
+
+                <article class="security-card backup-card reveal">
+                    <div class="backup-copy">
+                        <div class="card-heading-row">
+                            <span class="card-icon card-icon-violet"><svg class="icon" aria-hidden="true"><use href="#i-file-lock"></use></svg></span>
+                            <span class="card-kicker">ENCRYPTED PORTABILITY</span>
+                        </div>
+                        <h3 data-i18n-html="security.backupTitle">迁移的主动权，<br>始终交还给你。</h3>
+                        <p data-i18n-html="security.backupBody">
+                            用独立密码导出加密的 <code>.toki</code> 文件。每条记录独立生成 IV 并使用 AES-256-GCM 认证；
+                            只有密码验证和全部记录校验通过，才会以事务方式替换现有账号。
+                        </p>
+                        <ul class="inline-checks">
+                            <li data-i18n-text="security.backupCheckKdf"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>PBKDF2 密码派生</li>
+                            <li data-i18n-text="security.backupCheckIntegrity"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>逐条完整性认证</li>
+                            <li data-i18n-text="security.backupCheckAtomic"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>原子化恢复</li>
+                        </ul>
+                    </div>
+
+                    <div class="backup-packet" aria-hidden="true">
+                        <div class="packet-float packet-float-one"></div>
+                        <div class="packet-float packet-float-two"></div>
+                        <div class="packet-card">
+                            <div class="packet-header">
+                                <span class="packet-file-icon"><svg class="icon"><use href="#i-file-lock"></use></svg></span>
+                                <span><strong>toki-backup.toki</strong><small>ENCRYPTED ARCHIVE</small></span>
+                                <span class="packet-lock"><svg class="icon"><use href="#i-lock"></use></svg></span>
+                            </div>
+                            <div class="packet-row"><span data-i18n="security.backupService">服务名称</span><i class="redacted redacted-long"></i></div>
+                            <div class="packet-row"><span data-i18n="security.backupAccount">账号</span><i class="redacted redacted-short"></i></div>
+                            <div class="packet-row"><span data-i18n="security.backupSecret">密钥</span><i class="redacted redacted-medium"></i></div>
+                            <div class="packet-footer">
+                                <span><svg class="icon"><use href="#i-shield"></use></svg>AES-256-GCM</span>
+                                <span><svg class="icon"><use href="#i-check"></use></svg>INTEGRITY OK</span>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="section features" id="features">
+        <div class="container">
+            <header class="section-heading section-heading-centered">
+                <span class="section-kicker reveal"><i></i>LESS NOISE. MORE CERTAINTY.</span>
+                <h2 class="reveal" data-i18n-html="features.title">少一点打扰，<br>多一点确定。</h2>
+                <p class="section-intro reveal" data-i18n="features.intro">
+                    没有冗杂配置，也没有社交和增长套路。每一个细节，都为了让验证码来得更快、更稳、更安心。
+                </p>
+            </header>
+
+            <div class="feature-grid">
+                <article class="feature-card feature-otp reveal">
+                    <div class="feature-top">
+                        <span class="feature-icon accent-blue"><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg></span>
+                        <span class="feature-number">01</span>
+                    </div>
+                    <h3 data-i18n="features.otpTitle">标准 TOTP，不挑服务</h3>
+                    <p data-i18n="features.otpBody">支持 SHA-1、SHA-256 与 SHA-512，6 / 7 / 8 位验证码及多种时间周期，并始终显示动态倒计时。</p>
+                    <div class="otp-demo" aria-hidden="true">
+                        <div class="otp-demo-meta">
+                            <span class="otp-demo-logo">T</span>
+                            <span><strong data-i18n="features.otpExample">示例服务</strong><small>demo@example.com</small></span>
+                        </div>
+                        <div class="otp-demo-code">607 789</div>
+                        <div class="otp-demo-timer">
+                            <svg viewBox="0 0 56 56">
+                                <circle cx="28" cy="28" r="22"></circle>
+                                <circle class="demo-ring" cx="28" cy="28" r="22"></circle>
+                            </svg>
+                            <span>18</span>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="feature-card feature-import reveal">
+                    <div class="feature-top">
+                        <span class="feature-icon accent-mint"><svg class="icon" aria-hidden="true"><use href="#i-scan"></use></svg></span>
+                        <span class="feature-number">02</span>
+                    </div>
+                    <h3 data-i18n="features.importTitle">添加账户，只需几秒。</h3>
+                    <p data-i18n-html="features.importBody">手动录入、相机扫码，或直接打开 <code>otpauth://</code> 链接。导入前，解析结果总会先交给你确认。</p>
+                    <div class="import-modes" aria-hidden="true">
+                        <span data-i18n-text="features.importManual"><svg class="icon"><use href="#i-key"></use></svg>手动输入</span>
+                        <span data-i18n-text="features.importScan"><svg class="icon"><use href="#i-scan"></use></svg>相机扫码</span>
+                        <span><svg class="icon"><use href="#i-code"></use></svg>otpauth://</span>
+                    </div>
+                </article>
+
+                <article class="feature-card reveal">
+                    <div class="feature-top">
+                        <span class="feature-icon accent-violet"><svg class="icon" aria-hidden="true"><use href="#i-fingerprint"></use></svg></span>
+                        <span class="feature-number">03</span>
+                    </div>
+                    <h3 data-i18n="features.lockTitle">应用锁，多一道防线。</h3>
+                    <p data-i18n="features.lockBody">使用生物识别或设备凭据解锁，并在离开应用后按你选择的延迟自动锁定。</p>
+                    <span class="feature-tag" data-i18n="features.lockTag">可选 · 离开后自动锁定</span>
+                </article>
+
+                <article class="feature-card reveal">
+                    <div class="feature-top">
+                        <span class="feature-icon accent-coral"><svg class="icon" aria-hidden="true"><use href="#i-box"></use></svg></span>
+                        <span class="feature-number">04</span>
+                    </div>
+                    <h3 data-i18n="features.backupTitle">.toki 备份，恢复也有底气。</h3>
+                    <p data-i18n="features.backupBody">独立密码加密导出；密码错误、文件损坏或内容被篡改时，现有账号不会被清除。</p>
+                    <span class="feature-tag" data-i18n="features.backupTag">流式导出 · 完整性校验</span>
+                </article>
+
+                <article class="feature-card reveal">
+                    <div class="feature-top">
+                        <span class="feature-icon accent-gold"><svg class="icon" aria-hidden="true"><use href="#i-languages"></use></svg></span>
+                        <span class="feature-number">05</span>
+                    </div>
+                    <h3 data-i18n="features.bilingualTitle">完整双语，始终克制。</h3>
+                    <p data-i18n="features.bilingualBody">原生支持简体中文与 English。没有广告，没有统计，也没有需要注册的账号。</p>
+                    <span class="feature-tag" data-i18n="features.bilingualTag">简体中文 / English</span>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="flow-section" aria-label="Toki 使用流程" data-i18n-attr="aria-label:flow.aria">
+        <div class="container">
+            <div class="flow-panel reveal">
+                <div class="flow-intro">
+                    <span class="section-kicker section-kicker-light"><i></i>HOW TOKI WORKS</span>
+                    <h2 data-i18n-html="flow.title">从添加，到恢复，<br>全程离线完成。</h2>
+                </div>
+                <ol class="flow-steps">
+                    <li>
+                        <span class="flow-number">01</span>
+                        <div class="flow-icon"><svg class="icon" aria-hidden="true"><use href="#i-scan"></use></svg></div>
+                        <h3 data-i18n="flow.step1Title">添加账号</h3>
+                        <p data-i18n="flow.step1Body">手动、扫码或通过链接导入，确认信息后加密写入本机数据库。</p>
+                    </li>
+                    <li>
+                        <span class="flow-number">02</span>
+                        <div class="flow-icon"><svg class="icon" aria-hidden="true"><use href="#i-zap"></use></svg></div>
+                        <h3 data-i18n="flow.step2Title">本机生成</h3>
+                        <p data-i18n="flow.step2Body">密钥仅在本机解密，TOTP 离线计算，动态倒计时自动刷新。</p>
+                    </li>
+                    <li>
+                        <span class="flow-number">03</span>
+                        <div class="flow-icon"><svg class="icon" aria-hidden="true"><use href="#i-file-lock"></use></svg></div>
+                        <h3 data-i18n="flow.step3Title">加密迁移</h3>
+                        <p data-i18n="flow.step3Body">需要换机时导出受密码保护的 .toki 文件，验证通过后再恢复。</p>
+                    </li>
+                </ol>
+            </div>
+        </div>
+    </section>
+
+    <section class="section showcase" id="preview">
+        <div class="showcase-glow showcase-glow-one" aria-hidden="true"></div>
+        <div class="showcase-glow showcase-glow-two" aria-hidden="true"></div>
+        <div class="container">
+            <header class="section-heading section-heading-split showcase-heading">
+                <div>
+                    <span class="section-kicker section-kicker-light reveal"><i></i>INSIDE TOKI</span>
+                    <h2 class="reveal" data-i18n-html="preview.title">安静、清晰，<br>每一屏都恰到好处。</h2>
+                </div>
+                <p class="section-intro reveal" data-i18n="preview.intro">
+                    界面沿用 Miuix 的简洁语言，让重要信息自然浮到眼前。点击下方选项，查看真实应用界面。
+                </p>
+            </header>
+
+            <div class="showcase-shell reveal">
+                <div class="showcase-tabs" role="tablist" aria-label="应用界面预览" aria-orientation="vertical" data-i18n-attr="aria-label:preview.tabsAria">
+                    <button class="showcase-tab is-active" id="tab-home" type="button" role="tab" aria-selected="true" aria-controls="showcase-panel" data-screen="home">
+                        <span class="tab-index">01</span>
+                        <span class="tab-copy"><strong data-i18n="preview.tabHome">账号列表</strong><small data-i18n="preview.tabHomeSub">所有验证码，一眼看清</small></span>
+                        <span class="tab-arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span>
+                    </button>
+                    <button class="showcase-tab" id="tab-add" type="button" role="tab" aria-selected="false" aria-controls="showcase-panel" data-screen="add" tabindex="-1">
+                        <span class="tab-index">02</span>
+                        <span class="tab-copy"><strong data-i18n="preview.tabAdd">添加账户</strong><small data-i18n="preview.tabAddSub">手动与扫码，两种方式</small></span>
+                        <span class="tab-arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span>
+                    </button>
+                    <button class="showcase-tab" id="tab-settings" type="button" role="tab" aria-selected="false" aria-controls="showcase-panel" data-screen="settings" tabindex="-1">
+                        <span class="tab-index">03</span>
+                        <span class="tab-copy"><strong data-i18n="preview.tabSettings">安全与备份</strong><small data-i18n="preview.tabSettingsSub">保护、导出与恢复都在这里</small></span>
+                        <span class="tab-arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span>
+                    </button>
+                    <button class="showcase-tab" id="tab-about" type="button" role="tab" aria-selected="false" aria-controls="showcase-panel" data-screen="about" tabindex="-1">
+                        <span class="tab-index">04</span>
+                        <span class="tab-copy"><strong data-i18n="preview.tabAbout">关于 Toki</strong><small data-i18n="preview.tabAboutSub">克制、透明，也有温度</small></span>
+                        <span class="tab-arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span>
+                    </button>
+                    <div class="tabs-note">
+                        <span class="tabs-note-dot"></span>
+                        <span data-i18n="preview.note">截图中的账号与密钥均为演示数据</span>
+                    </div>
+                </div>
+
+                <div class="showcase-panel" id="showcase-panel" role="tabpanel" aria-labelledby="tab-home" tabindex="0">
+                    <div class="showcase-copy">
+                        <span class="screen-counter" id="screen-counter">01 / 04</span>
+                        <h3 id="screen-title">所有验证码，<br>一眼看清。</h3>
+                        <p id="screen-description">常用服务整齐排列，每个账户都带有清晰的动态倒计时与验证码。需要时轻点显示，不想暴露时即时隐藏。</p>
+                        <ul class="screen-tags" id="screen-tags">
+                            <li>环形倒计时</li>
+                            <li>服务图标识别</li>
+                            <li>验证码隐藏</li>
+                        </ul>
+                        <div class="screen-hint" role="group" aria-label="切换界面预览" data-i18n-attr="aria-label:preview.hintAria">
+                            <button class="screen-nav-button screen-nav-previous" type="button" data-showcase-direction="-1" aria-label="上一个界面" aria-controls="showcase-panel" data-i18n-attr="aria-label:preview.previous">
+                                <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+                            </button>
+                            <button class="screen-nav-button" type="button" data-showcase-direction="1" aria-label="下一个界面" aria-controls="showcase-panel" data-i18n-attr="aria-label:preview.next">
+                                <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+                            </button>
+                            <small data-i18n="preview.hint">点击或使用方向键切换</small>
+                        </div>
+                    </div>
+
+                    <div class="showcase-phone-wrap">
+                        <div class="showcase-orbit" aria-hidden="true"></div>
+                        <div class="phone phone-showcase">
+                            <div class="phone-bezel">
+                                <div class="phone-camera" aria-hidden="true"></div>
+                                <picture>
+                                    <source id="screen-source" srcset="assets/home.webp" type="image/webp">
+                                    <img id="screen-image" src="assets/home.png" width="720" height="1600" alt="Toki 账号列表界面" loading="lazy" decoding="async">
+                                </picture>
+                            </div>
+                        </div>
+                        <div class="screen-float" aria-hidden="true">
+                            <span class="screen-float-icon" id="screen-float-icon"><svg class="icon"><use href="#i-clock"></use></svg></span>
+                            <span><small id="screen-float-label">REFRESH</small><strong id="screen-float-value">每 30 秒自动更新</strong></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section faq" id="faq">
+        <div class="container faq-layout">
+            <div class="faq-intro">
+                <span class="section-kicker reveal"><i></i>GOOD TO KNOW</span>
+                <h2 class="reveal" data-i18n-html="faq.title">在你下载之前，<br>也许还想知道。</h2>
+                <p class="section-intro reveal" data-i18n="faq.intro">
+                    Toki 的边界很清楚：只做本机验证码与加密备份，不替你保存密码，也不依赖任何在线账户。
+                </p>
+                <a class="faq-contact reveal" href="mailto:u@yingyya.cn">
+                    <span class="faq-contact-icon"><svg class="icon" aria-hidden="true"><use href="#i-mail"></use></svg></span>
+                    <span><small data-i18n="faq.contact">还有其他问题？</small><strong>u@yingyya.cn</strong></span>
+                    <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg>
+                </a>
+            </div>
+
+            <div class="faq-list reveal">
+                <details open>
+                    <summary>
+                        <span data-i18n-text="faq.q1"><small>01</small>Toki 真的完全不需要联网吗？</span>
+                        <i><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"></use></svg></i>
+                    </summary>
+                    <div class="faq-answer">
+                        <p data-i18n="faq.a1">是的。应用的 Manifest 明确移除了网络权限，不包含云同步、广告、统计或崩溃上报服务，因此验证码生成、扫码导入和文件备份都可以完全离线完成。</p>
+                    </div>
+                </details>
+                <details>
+                    <summary>
+                        <span data-i18n-text="faq.q2"><small>02</small>换手机后，如何迁移账号？</span>
+                        <i><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"></use></svg></i>
+                    </summary>
+                    <div class="faq-answer">
+                        <p data-i18n-html="faq.a2">在旧设备中进入“设置 → 导出账号到文件”，使用独立密码生成加密的 <code>.toki</code> 文件；在新设备中导入并输入同一密码即可恢复。备份只包含账号，不包含应用设置；导入成功后会替换新设备上的全部现有账号。</p>
+                    </div>
+                </details>
+                <details>
+                    <summary>
+                        <span data-i18n-text="faq.q3"><small>03</small>忘记备份密码还能找回吗？</span>
+                        <i><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"></use></svg></i>
+                    </summary>
+                    <div class="faq-answer">
+                        <p data-i18n="faq.a3">不能。Toki 不保存你的备份密码，也没有任何云端恢复通道，因此无法找回密码。请妥善保管备份文件与密码；即使文件损坏或密码错误，现有账号也不会被清除。</p>
+                    </div>
+                </details>
+                <details>
+                    <summary>
+                        <span data-i18n-text="faq.q4"><small>04</small>支持哪些设备与 Android 版本？</span>
+                        <i><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"></use></svg></i>
+                    </summary>
+                    <div class="faq-answer">
+                        <p data-i18n-html="faq.a4">最低支持 Android 13（API 33）。发布构建覆盖 <code>arm64-v8a</code>、<code>armeabi-v7a</code>、<code>x86</code>、<code>x86_64</code> 与 <code>universal</code> APK；大多数现代手机选择 <code>arm64-v8a</code>，不确定架构时选择 <code>universal</code> 即可。</p>
+                    </div>
+                </details>
+                <details>
+                    <summary>
+                        <span data-i18n-text="faq.q5"><small>05</small>为什么还需要相机权限？</span>
+                        <i><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"></use></svg></i>
+                    </summary>
+                    <div class="faq-answer">
+                        <p data-i18n-html="faq.a5">相机只用于识别二维码，以便从 <code>otpauth://</code> 二维码中添加账户。相机权限按需申请，你也可以完全不使用扫码，改用手动输入或外部链接导入。</p>
+                    </div>
+                </details>
+                <details>
+                    <summary>
+                        <span data-i18n-text="faq.q6"><small>06</small>发现安全问题，应该怎样联系？</span>
+                        <i><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"></use></svg></i>
+                    </summary>
+                    <div class="faq-answer">
+                        <p data-i18n-html="faq.a6">如果问题涉及密钥保护、备份加密或应用锁，请先发送邮件至 <a href="mailto:u@yingyya.cn">u@yingyya.cn</a> 私下联系维护者，不要在公开 Issue、日志或截图中披露真实的 TOTP 密钥、验证码、备份文件或设备凭据。</p>
+                    </div>
+                </details>
+            </div>
+        </div>
+    </section>
+
+    <section class="download-section" id="download">
+        <div class="container">
+            <div class="download-panel reveal">
+                <div class="download-pattern" aria-hidden="true"></div>
+                <div class="download-orb download-orb-one" aria-hidden="true"></div>
+                <div class="download-orb download-orb-two" aria-hidden="true"></div>
+
+                <div class="download-copy">
+                    <div class="download-brand">
+                        <span class="download-logo"><img src="assets/logo.svg" width="72" height="72" alt=""></span>
+                        <span><small>ANDROID TOTP AUTHENTICATOR</small><strong>Toki</strong></span>
+                    </div>
+                    <h2 data-i18n-html="download.title">下一条验证码，<br>从 Toki 开始。</h2>
+                    <p data-i18n="download.body">免费获取最新 Android 版本。所有验证码都在你的设备上生成，不需要注册，也不需要交出数据。</p>
+                    <div class="download-actions">
+                        <a class="button button-light button-large" href="https://github.com/Yingyya/Toki/releases/latest" target="_blank" rel="noopener noreferrer" data-i18n-text="download.github">
+                            <svg class="icon" aria-hidden="true"><use href="#i-github"></use></svg>
+                            前往 GitHub 下载
+                            <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg>
+                        </a>
+                        <a class="button button-glass button-large" href="https://github.com/Yingyya/Toki/releases" target="_blank" rel="noopener noreferrer" data-i18n="download.versions">
+                            查看全部版本
+                        </a>
+                    </div>
+                    <p class="download-note" data-i18n-text="download.note">
+                        <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+                        APK 与版本说明由 GitHub Releases 提供
+                    </p>
+                </div>
+
+                <div class="download-spec-card">
+                    <div class="spec-card-header">
+                        <span class="spec-icon"><svg class="icon" aria-hidden="true"><use href="#i-smartphone"></use></svg></span>
+                        <span><small>SYSTEM REQUIREMENTS</small><strong data-i18n="download.specTitle">下载前确认</strong></span>
+                    </div>
+                    <dl class="spec-list">
+                        <div>
+                            <dt data-i18n="download.specMin">最低系统</dt>
+                            <dd>Android 13+</dd>
+                        </div>
+                        <div>
+                            <dt data-i18n="download.specRecommended">推荐构建</dt>
+                            <dd>arm64-v8a</dd>
+                        </div>
+                        <div>
+                            <dt data-i18n="download.specUnknown">不确定架构</dt>
+                            <dd>universal APK</dd>
+                        </div>
+                        <div>
+                            <dt data-i18n="download.specOther">其他架构</dt>
+                            <dd>armeabi-v7a · x86 · x86_64</dd>
+                        </div>
+                        <div>
+                            <dt data-i18n="download.specPermissions">按需权限</dt>
+                            <dd data-i18n="download.specCamera">相机（仅扫码）</dd>
+                        </div>
+                    </dl>
+                    <div class="spec-card-footer">
+                        <span class="spec-pulse"></span>
+                        <span data-i18n="download.specFooter">持续维护 · 完全离线</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer class="site-footer">
+    <div class="container footer-grid">
+        <div class="footer-brand">
+            <a class="brand" href="#home" aria-label="Toki 首页" data-i18n-attr="aria-label:brand.home">
+                <img src="assets/logo.svg" width="36" height="36" alt="">
+                <span>Toki</span>
+            </a>
+            <p data-i18n="footer.description">简洁、安全、完全离线的 Android TOTP 验证器。</p>
+        </div>
+        <nav class="footer-links" aria-label="页脚导航" data-i18n-attr="aria-label:footer.navAria">
+            <a href="#security" data-i18n="footer.security">安全设计</a>
+            <a href="#features" data-i18n="footer.features">核心功能</a>
+            <a href="#preview" data-i18n="footer.preview">界面预览</a>
+            <a href="#faq" data-i18n="footer.faq">常见问题</a>
+        </nav>
+        <div class="footer-social">
+            <a href="https://github.com/Yingyya/Toki" target="_blank" rel="noopener noreferrer" aria-label="GitHub 仓库" data-i18n-attr="aria-label:footer.githubAria">
+                <svg class="icon" aria-hidden="true"><use href="#i-github"></use></svg>
+            </a>
+            <a href="mailto:u@yingyya.cn" aria-label="发送邮件" data-i18n-attr="aria-label:footer.emailAria">
+                <svg class="icon" aria-hidden="true"><use href="#i-mail"></use></svg>
+            </a>
+        </div>
+    </div>
+    <div class="container footer-bottom">
+        <p>© <span id="year">2026</span> Toki. <span data-i18n="footer.rights">保留所有权利。</span></p>
+        <p data-i18n="footer.disclaimer">应用内展示的服务名称与徽标归其各自权利人所有，仅用于标识对应服务。</p>
+    </div>
+</footer>
+
+<a class="back-to-top" id="back-to-top" href="#home" aria-label="返回页面顶部" data-i18n-attr="aria-label:footer.backToTop">
+    <svg class="icon" aria-hidden="true"><use href="#i-arrow-up"></use></svg>
+</a>
+
+<script src="script.js" defer></script>
+</body>
+</html>
