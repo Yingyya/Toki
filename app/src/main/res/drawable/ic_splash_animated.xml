@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+
+    <aapt:attr name="android:drawable">
+        <vector
+            android:width="288dp"
+            android:height="288dp"
+            android:viewportWidth="432"
+            android:viewportHeight="432">
+
+            <group
+                android:name="root"
+                android:pivotX="216"
+                android:pivotY="216"
+                android:scaleX="0.92"
+                android:scaleY="0.92">
+
+                <path
+                    android:name="arc"
+                    android:fillColor="@android:color/transparent"
+                    android:pathData="M280,184 A64.5,64.5 0 1,1 194,280"
+                    android:strokeAlpha="0"
+                    android:strokeLineCap="round"
+                    android:strokeLineJoin="round"
+                    android:strokeWidth="19.5"
+                    android:trimPathEnd="0"
+                    android:trimPathStart="0">
+                    <aapt:attr name="android:strokeColor">
+                        <gradient
+                            android:endX="215"
+                            android:endY="300"
+                            android:startX="285"
+                            android:startY="178"
+                            android:type="linear">
+                            <item
+                                android:color="#FF64D7F4"
+                                android:offset="0" />
+                            <item
+                                android:color="#FF82E3F1"
+                                android:offset="0.55" />
+                            <item
+                                android:color="#FF98D4F9"
+                                android:offset="1" />
+                        </gradient>
+                    </aapt:attr>
+                </path>
+
+                <path
+                    android:name="stem"
+                    android:fillColor="@android:color/transparent"
+                    android:pathData="M182,153 L145,272"
+                    android:strokeAlpha="0"
+                    android:strokeLineCap="round"
+                    android:strokeLineJoin="round"
+                    android:strokeWidth="48"
+                    android:trimPathEnd="0.5"
+                    android:trimPathStart="0.5">
+                    <aapt:attr name="android:strokeColor">
+                        <gradient
+                            android:endX="145"
+                            android:endY="296"
+                            android:startX="182"
+                            android:startY="150"
+                            android:type="linear">
+                            <item
+                                android:color="#FF4C5FEF"
+                                android:offset="0" />
+                            <item
+                                android:color="#FF4868F1"
+                                android:offset="0.45" />
+                            <item
+                                android:color="#FF69C2EC"
+                                android:offset="1" />
+                        </gradient>
+                    </aapt:attr>
+                </path>
+
+                <path
+                    android:name="top_bar"
+                    android:fillColor="@android:color/transparent"
+                    android:pathData="M150,153 L262,153"
+                    android:strokeAlpha="0"
+                    android:strokeLineCap="round"
+                    android:strokeLineJoin="round"
+                    android:strokeWidth="58"
+                    android:trimPathEnd="0.5"
+                    android:trimPathStart="0.5">
+                    <aapt:attr name="android:strokeColor">
+                        <gradient
+                            android:endX="290"
+                            android:endY="153"
+                            android:startX="125"
+                            android:startY="153"
+                            android:type="linear">
+                            <item
+                                android:color="#FF585CF6"
+                                android:offset="0" />
+                            <item
+                                android:color="#FF5F6DF7"
+                                android:offset="0.55" />
+                            <item
+                                android:color="#FF667FF7"
+                                android:offset="1" />
+                        </gradient>
+                    </aapt:attr>
+                </path>
+
+                <path
+                    android:name="check"
+                    android:fillColor="@android:color/transparent"
+                    android:pathData="M221,230 L233.5,249 L259,219"
+                    android:strokeAlpha="0"
+                    android:strokeLineCap="round"
+                    android:strokeLineJoin="round"
+                    android:strokeWidth="17"
+                    android:trimPathEnd="0"
+                    android:trimPathStart="0">
+                    <aapt:attr name="android:strokeColor">
+                        <gradient
+                            android:endX="252"
+                            android:endY="254"
+                            android:startX="216"
+                            android:startY="226"
+                            android:type="linear">
+                            <item
+                                android:color="#FF5D5CF4"
+                                android:offset="0" />
+                            <item
+                                android:color="#FF5F9BED"
+                                android:offset="0.52" />
+                            <item
+                                android:color="#FF64B7EA"
+                                android:offset="1" />
+                        </gradient>
+                    </aapt:attr>
+                </path>
+            </group>
+        </vector>
+    </aapt:attr>
+
+    <target android:name="root">
+        <aapt:attr name="android:animation">
+            <set android:ordering="together">
+                <objectAnimator
+                    android:duration="780"
+                    android:interpolator="@android:interpolator/overshoot"
+                    android:propertyName="scaleX"
+                    android:valueFrom="0.92"
+                    android:valueTo="1" />
+                <objectAnimator
+                    android:duration="780"
+                    android:interpolator="@android:interpolator/overshoot"
+                    android:propertyName="scaleY"
+                    android:valueFrom="0.92"
+                    android:valueTo="1" />
+            </set>
+        </aapt:attr>
+    </target>
+
+    <target android:name="top_bar">
+        <aapt:attr name="android:animation">
+            <set android:ordering="together">
+                <objectAnimator
+                    android:duration="100"
+                    android:propertyName="strokeAlpha"
+                    android:valueFrom="0"
+                    android:valueTo="1" />
+                <objectAnimator
+                    android:duration="300"
+                    android:interpolator="@android:interpolator/fast_out_slow_in"
+                    android:propertyName="trimPathStart"
+                    android:valueFrom="0.5"
+                    android:valueTo="0" />
+                <objectAnimator
+                    android:duration="300"
+                    android:interpolator="@android:interpolator/fast_out_slow_in"
+                    android:propertyName="trimPathEnd"
+                    android:valueFrom="0.5"
+                    android:valueTo="1" />
+            </set>
+        </aapt:attr>
+    </target>
+
+    <target android:name="stem">
+        <aapt:attr name="android:animation">
+            <set android:ordering="together">
+                <objectAnimator
+                    android:duration="140"
+                    android:propertyName="strokeAlpha"
+                    android:startOffset="90"
+                    android:valueFrom="0"
+                    android:valueTo="1" />
+                <objectAnimator
+                    android:duration="340"
+                    android:interpolator="@android:interpolator/fast_out_slow_in"
+                    android:propertyName="trimPathStart"
+                    android:startOffset="90"
+                    android:valueFrom="0.5"
+                    android:valueTo="0" />
+                <objectAnimator
+                    android:duration="340"
+                    android:interpolator="@android:interpolator/fast_out_slow_in"
+                    android:propertyName="trimPathEnd"
+                    android:startOffset="90"
+                    android:valueFrom="0.5"
+                    android:valueTo="1" />
+            </set>
+        </aapt:attr>
+    </target>
+
+    <target android:name="arc">
+        <aapt:attr name="android:animation">
+            <set android:ordering="together">
+                <objectAnimator
+                    android:duration="140"
+                    android:propertyName="strokeAlpha"
+                    android:startOffset="180"
+                    android:valueFrom="0"
+                    android:valueTo="1" />
+                <objectAnimator
+                    android:duration="520"
+                    android:interpolator="@android:interpolator/fast_out_slow_in"
+                    android:propertyName="trimPathEnd"
+                    android:startOffset="180"
+                    android:valueFrom="0"
+                    android:valueTo="1" />
+            </set>
+        </aapt:attr>
+    </target>
+
+    <target android:name="check">
+        <aapt:attr name="android:animation">
+            <set android:ordering="together">
+                <objectAnimator
+                    android:duration="100"
+                    android:propertyName="strokeAlpha"
+                    android:startOffset="500"
+                    android:valueFrom="0"
+                    android:valueTo="1" />
+                <objectAnimator
+                    android:duration="260"
+                    android:interpolator="@android:interpolator/fast_out_slow_in"
+                    android:propertyName="trimPathEnd"
+                    android:startOffset="500"
+                    android:valueFrom="0"
+                    android:valueTo="1" />
+            </set>
+        </aapt:attr>
+    </target>
+</animated-vector>

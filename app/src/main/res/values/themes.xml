@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.Toki" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/splash_screen_background</item>
+    </style>
+
+    <style name="Theme.Toki.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/splash_screen_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_animated</item>
+        <item name="windowSplashScreenAnimationDuration">@integer/splash_screen_animation_duration</item>
+        <item name="postSplashScreenTheme">@style/Theme.Toki</item>
+    </style>
+</resources>
